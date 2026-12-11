@@ -24,7 +24,7 @@ Projeto feito para estudo de arquitetura em camadas, princípios SOLID e design 
 
 ## Funcionalidades
 
-- [ ] Cadastro de usuário
+- [x] Cadastro de usuário
 - [ ] Login (retorna JWT)
 - [ ] Logout (invalida o token via Redis)
 - [ ] Recuperação de senha (solicitar token + redefinir senha)
@@ -49,6 +49,10 @@ Controller  →  Service (interface + implementação)  →  Repository  →  Ba
 | **Repository** | Acesso a dados (Spring Data JPA). |
 | **DTO** | Objetos de entrada/saída da API (nunca expomos a entidade diretamente). |
 | **Entity** | Mapeamento das tabelas. |
+
+### Domínio separado da persistência (DDD simplificado)
+
+A classe `User` (em `domain/`) é a fonte das regras de negócio e não conhece Spring nem JPA. A tabela é representada por outra classe, `UserJpaEntity`, e o `UserMapper` converte entre as duas. O service depende apenas da interface `UserRepository` (definida no domínio), implementada em `infrastructure/`.
 
 ### Design pattern principal: Repository + Service Layer
 
@@ -84,9 +88,17 @@ src/main/java/com/example/todo/
 │   ├── JwtAuthFilter.java
 │   └── dto/
 ├── user/
-│   ├── User.java
-│   ├── UserRepository.java
-│   ├── UserService.java
+│   ├── UserService.java          (interface)
+│   ├── UserServiceImpl.java
+│   ├── domain/                   # regras de negócio (sem Spring/JPA)
+│   │   ├── User.java
+│   │   ├── UserRepository.java   (porta / interface)
+│   │   └── EmailAlreadyExistsException.java
+│   ├── infrastructure/           # persistência (JPA)
+│   │   ├── UserJpaEntity.java
+│   │   ├── UserJpaRepository.java
+│   │   ├── UserMapper.java
+│   │   └── UserRepositoryImpl.java
 │   └── dto/
 ├── password/
 │   ├── PasswordResetController.java
@@ -160,9 +172,15 @@ src/main/java/com/example/todo/
 
 ### Variáveis de ambiente
 
+Copie `.env.example` para `.env` e preencha os valores. A aplicação lê o `.env` automaticamente da raiz do projeto.
+
+```bash
+cp .env.example .env
+```
+
 | Variável | Exemplo |
 |---|---|
-| `DB_URL` | `jdbc:postgresql://localhost:5432/todo` |
+| `DATABASE_URL` | `jdbc:postgresql://localhost:5432/todo` |
 | `DB_USER` | `postgres` |
 | `DB_PASSWORD` | `postgres` |
 | `REDIS_HOST` | `localhost` |
@@ -183,13 +201,13 @@ mvn test                 # roda os testes
 ## Roadmap
 
 1. [x] Planejamento e README
-2. [ ] `pom.xml` e dependências
+2. [x] `pom.xml` e dependências
 3. [ ] `docker-compose.yml` (Postgres + Redis)
-4. [ ] Módulo `user` + cadastro
+4. [x] Módulo `user` + cadastro
 5. [ ] Módulo `auth` + JWT
 6. [ ] Módulo `task`
 7. [ ] Módulo `password` (recuperação com Redis)
-8. [ ] Tratamento global de erros
+8. [x] Tratamento global de erros (parcial)
 9. [ ] Testes unitários dos services
 10. [ ] Documentação OpenAPI (Swagger)
 
