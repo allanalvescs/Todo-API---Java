@@ -221,7 +221,9 @@ cp .env.example .env
 ```bash
 mvn dependency:resolve   # baixa as dependências
 mvn spring-boot:run      # sobe a aplicação
-mvn test                 # roda os testes
+mvn test                              # roda todos os testes (unitários, integração e E2E)
+mvn test -DexcludedGroups=e2e         # roda tudo, exceto os E2E
+mvn test -Dgroups=e2e                 # roda apenas os testes E2E
 ```
 
 ---

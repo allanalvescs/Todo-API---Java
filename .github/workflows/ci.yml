@@ -32,8 +32,11 @@ jobs:
           java-version: "21"
           cache: maven
 
-      - name: Compilar e rodar os testes
-        run: mvn -B verify
+      - name: Testes unitarios e de integracao
+        run: mvn -B verify -DexcludedGroups=e2e
+
+      - name: Testes E2E (API de autenticacao)
+        run: mvn -B test -Dgroups=e2e
 
       - name: Salvar relatorio de testes
         if: always()
