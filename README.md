@@ -25,7 +25,7 @@ Projeto feito para estudo de arquitetura em camadas, princípios SOLID e design 
 ## Funcionalidades
 
 - [x] Cadastro de usuário
-- [ ] Login (retorna JWT)
+- [x] Login (retorna access_token e refresh_token)
 - [ ] Logout (invalida o token via Redis)
 - [ ] Recuperação de senha (solicitar token + redefinir senha)
 - [ ] CRUD de tarefas (cada usuário vê apenas as suas)
@@ -84,7 +84,10 @@ src/main/java/com/example/todo/
 │   ├── AuthController.java
 │   ├── AuthService.java          (interface)
 │   ├── AuthServiceImpl.java
+│   ├── TokenProvider.java        (interface)
 │   ├── JwtService.java
+│   ├── AuthTokens.java
+│   ├── InvalidCredentialsException.java
 │   ├── JwtAuthFilter.java
 │   └── dto/
 ├── user/
@@ -142,6 +145,32 @@ src/main/java/com/example/todo/
 
 ---
 
+## Autenticação com JWT
+
+`POST /api/auth/login`
+
+```json
+// request
+{ "email": "maria@email.com", "password": "12345678" }
+
+// response 200
+{
+  "accessToken": "eyJ...",
+  "refreshToken": "eyJ...",
+  "tokenType": "Bearer",
+  "expiresIn": 900
+}
+```
+
+| Token | Expiração | Para que serve |
+|---|---|---|
+| `access_token` | 15 minutos | Enviado no header `Authorization: Bearer <token>` para acessar as rotas protegidas. |
+| `refresh_token` | 7 dias | Usado apenas para pedir um novo `access_token` quando o atual expira. Não é enviado em todas as requisições. |
+
+A cada login são gravados no banco o `access_token`, o `refresh_token` e o `dt_last_login` (timestamp do momento do login). Credenciais inválidas retornam `401` com mensagem genérica, sem revelar se o e-mail existe.
+
+---
+
 ## Fluxo de recuperação de senha
 
 1. `POST /forgot-password` com o e-mail.
@@ -156,7 +185,7 @@ src/main/java/com/example/todo/
 
 ## Modelo de dados
 
-**users**: `id (UUID)`, `name`, `email (único)`, `password_hash`, `created_at`
+**users**: `id (UUID)`, `name`, `email (único)`, `password_hash`, `created_at`, `access_token` (nullable), `refresh_token` (nullable), `dt_last_login` (nullable)
 
 **tasks**: `id (UUID)`, `title`, `description`, `completed`, `due_date`, `user_id (FK)`, `created_at`, `updated_at`
 
@@ -185,8 +214,7 @@ cp .env.example .env
 | `DB_PASSWORD` | `postgres` |
 | `REDIS_HOST` | `localhost` |
 | `REDIS_PORT` | `6379` |
-| `JWT_SECRET` | string aleatória com 32+ caracteres |
-| `JWT_EXPIRATION_MS` | `3600000` |
+| `JWT_SECRET` | string aleatória com 32+ caracteres (`openssl rand -base64 48`) |
 
 ### Baixar dependências e executar
 
@@ -198,13 +226,34 @@ mvn test                 # roda os testes
 
 ---
 
+## Rodando com Docker
+
+```bash
+cp .env.example .env          # ajuste DB_USER e DB_PASSWORD
+docker compose up --build     # sobe API + PostgreSQL + Redis
+```
+
+- API: http://localhost:8080
+- O banco (`DB_NAME`, padrão `todo`) é criado automaticamente na primeira subida.
+- Os dados ficam no volume `postgres_data`. Para apagar tudo: `docker compose down -v`.
+
+Teste rápido:
+
+```bash
+curl -X POST http://localhost:8080/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Maria","email":"maria@email.com","password":"12345678"}'
+```
+
+---
+
 ## Roadmap
 
 1. [x] Planejamento e README
 2. [x] `pom.xml` e dependências
-3. [ ] `docker-compose.yml` (Postgres + Redis)
+3. [x] `docker-compose.yml` (API + Postgres + Redis)
 4. [x] Módulo `user` + cadastro
-5. [ ] Módulo `auth` + JWT
+5. [x] Módulo `auth`: login com JWT (filtro de autorização e logout pendentes)
 6. [ ] Módulo `task`
 7. [ ] Módulo `password` (recuperação com Redis)
 8. [x] Tratamento global de erros (parcial)

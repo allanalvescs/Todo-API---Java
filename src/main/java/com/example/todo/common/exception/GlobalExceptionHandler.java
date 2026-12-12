@@ -1,5 +1,6 @@
 package com.example.todo.common.exception;
 
+import com.example.todo.auth.InvalidCredentialsException;
 import com.example.todo.user.domain.EmailAlreadyExistsException;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -28,6 +29,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleEmailExists(EmailAlreadyExistsException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
             .body(ErrorResponse.of(409, ex.getMessage()));
+    }
+
+    /** Login com e-mail inexistente ou senha incorreta. */
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentials(InvalidCredentialsException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+            .body(ErrorResponse.of(401, ex.getMessage()));
     }
 
     /** Qualquer outra regra de negocio violada. */
