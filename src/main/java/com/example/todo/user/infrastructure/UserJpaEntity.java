@@ -27,16 +27,28 @@ public class UserJpaEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Column(name = "access_token", length = 1024)
+    private String accessToken;
+
+    @Column(name = "refresh_token", length = 1024)
+    private String refreshToken;
+
+    @Column(name = "dt_last_login")
+    private Instant dtLastLogin;
+
     protected UserJpaEntity() {
-        // exigido pelo JPA
     }
 
-    public UserJpaEntity(UUID id, String name, String email, String passwordHash, Instant createdAt) {
+    public UserJpaEntity(UUID id, String name, String email, String passwordHash, Instant createdAt,
+                         String accessToken, String refreshToken, Instant dtLastLogin) {
         this.id = id;
         this.name = name;
         this.email = email;
         this.passwordHash = passwordHash;
         this.createdAt = createdAt;
+        this.accessToken = accessToken;
+        this.refreshToken = refreshToken;
+        this.dtLastLogin = dtLastLogin;
     }
 
     public UUID getId() { return id; }
@@ -44,4 +56,7 @@ public class UserJpaEntity {
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }
     public Instant getCreatedAt() { return createdAt; }
+    public String getAccessToken() { return accessToken; }
+    public String getRefreshToken() { return refreshToken; }
+    public Instant getDtLastLogin() { return dtLastLogin; }
 }

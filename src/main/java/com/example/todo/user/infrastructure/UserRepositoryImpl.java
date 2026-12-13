@@ -2,6 +2,7 @@ package com.example.todo.user.infrastructure;
 
 import com.example.todo.user.domain.User;
 import com.example.todo.user.domain.UserRepository;
+import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
 /** Adaptador: implementa a porta do dominio usando Spring Data JPA. */
@@ -17,6 +18,11 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public boolean existsByEmail(String email) {
         return jpaRepository.existsByEmail(email);
+    }
+
+    @Override
+    public Optional<User> findByEmail(String email) {
+        return jpaRepository.findByEmail(email).map(UserMapper::toDomain);
     }
 
     @Override
